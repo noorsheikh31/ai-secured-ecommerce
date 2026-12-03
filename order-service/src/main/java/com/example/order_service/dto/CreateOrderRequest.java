@@ -1,4 +1,13 @@
 package com.example.order_service.dto;
 
-public class CreateOrderRequest {
-}
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.Size;
+
+import java.util.List;
+
+public record CreateOrderRequest (
+        @NotEmpty
+        @Size(max=50)
+        List<@Valid OrderItemRequest> items
+){}

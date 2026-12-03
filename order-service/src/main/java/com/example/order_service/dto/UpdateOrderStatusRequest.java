@@ -1,4 +1,9 @@
 package com.example.order_service.dto;
 
-public class UpdateOrderStatusRequest {
+import com.example.order_service.model.OrderStatus;
+import jakarta.validation.constraints.NotNull;
+
+public record UpdateOrderStatusRequest(
+        @NotNull OrderStatus status
+) {
 }

@@ -1,4 +1,11 @@
 package com.example.order_service.dto;
 
-public class ProductResponse {
+import java.math.BigDecimal;
+
+public record ProductResponse (
+        String id,
+        String name,
+        BigDecimal price,
+        Boolean active
+){
 }

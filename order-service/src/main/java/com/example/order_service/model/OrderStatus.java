@@ -1,4 +1,10 @@
 package com.example.order_service.model;
 
-public class OrderStatus {
+public enum OrderStatus {
+    PLACED,
+    CONFIRMED,
+    SHIPPED,
+    DELIVERED,
+    CANCELLED
+
 }
