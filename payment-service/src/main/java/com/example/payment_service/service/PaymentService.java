@@ -35,6 +35,11 @@ public class PaymentService {
         System.out.println("Processing payment...");
 
         // 1. Check duplicate order
+        if (event.orderId() == null || event.orderId().isBlank()) {
+            throw new IllegalArgumentException(
+                    "Order ID cannot be null or empty"
+            );
+        }
 
         if (paymentRepository.existsByOrderId(event.orderId())) {
 
