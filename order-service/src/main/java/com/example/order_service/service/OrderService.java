@@ -5,6 +5,7 @@ import com.example.order_service.dto.CreateOrderRequest;
 import com.example.order_service.dto.OrderItemRequest;
 import com.example.order_service.dto.ProductResponse;
 import com.example.order_service.event.OrderCreatedEvent;
+import com.example.order_service.event.OrderItemEvent;
 import com.example.order_service.model.Order;
 import com.example.order_service.model.OrderItem;
 import com.example.order_service.model.OrderStatus;
@@ -112,14 +113,25 @@ public class OrderService {
         order.setUpdatedAt(now);
         System.out.println("order has reached");
 
-        OrderCreatedEvent   event=new OrderCreatedEvent(
-                order.getId(),
-                order.getUserEmail(),"productid",10,
-                order.getTotalAmount(),
-                order.getStatus().name()
-        );
+
         System.out.println("order publish msg");
         Order savedOrder= orderRepository.save(order);
+        List<OrderItemEvent> eventItems = savedOrder.getItems()
+                .stream()
+                .map(item -> new OrderItemEvent(
+                        item.getProductId(),
+                        item.getProductName(),
+                        item.getQuantity()
+                ))
+                .toList();
+        OrderCreatedEvent event = new OrderCreatedEvent(
+                savedOrder.getId(),
+                savedOrder.getUserEmail(),
+
+                savedOrder.getTotalAmount(),
+                savedOrder.getStatus().name(),
+                eventItems
+        );
         orderEventProducer.publishOrderCreatedEvent(event);
         return savedOrder;
     }

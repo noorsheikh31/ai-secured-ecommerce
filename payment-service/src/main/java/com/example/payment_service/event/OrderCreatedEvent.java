@@ -1,6 +1,7 @@
 package com.example.payment_service.event;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 public record OrderCreatedEvent(
 
@@ -14,6 +15,7 @@ public record OrderCreatedEvent(
 
         BigDecimal totalAmount,
 
-        String status
+        String status,
+        List<OrderItemEvent> items
 
 ) {}

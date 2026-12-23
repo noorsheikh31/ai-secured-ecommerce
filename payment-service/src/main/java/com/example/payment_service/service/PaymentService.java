@@ -1,6 +1,7 @@
 package com.example.payment_service.service;
 
 import com.example.payment_service.event.OrderCreatedEvent;
+import com.example.payment_service.event.OrderItemEvent;
 import com.example.payment_service.event.PaymentProcessedEvent;
 
 import com.example.payment_service.model.Payment;
@@ -13,6 +14,9 @@ import com.example.payment_service.producer.PaymentEventProducer;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.util.List;
+
+import static java.util.stream.Collectors.toList;
 
 @Service
 public class PaymentService {
@@ -87,6 +91,21 @@ public class PaymentService {
 
         // 5. Create payment event
 
+        if (event.items() == null || event.items().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Order must contain at least one item"
+            );
+        }
+
+        List<OrderItemEvent> items = event.items().stream()
+                .map(item -> new OrderItemEvent(
+                        item.productId(),
+                        item.productName(),
+                        item.quantity()//www.linkedin.com/in/noor-saba-65405330a/
+                ))
+                .toList();
+
+
         PaymentProcessedEvent paymentEvent =
                 new PaymentProcessedEvent(
 
@@ -103,7 +122,8 @@ public class PaymentService {
                         savedPayment.getStatus()
                                 == PaymentStatus.SUCCESS
                                 ? "Payment completed successfully"
-                                : "Payment failed"
+                                : "Payment failed",
+                        items
                 );
 
         // 6. Publish event to Kafka
